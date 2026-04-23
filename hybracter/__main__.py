@@ -25,189 +25,7 @@ def common_options(func):
     """Common command line args
     Define common command line args here, and include them with the @common_options decorator below.
     """
-    options = [
-        click.option(
-            "-o",
-            "--output",
-            help="Output directory",
-            type=click.Path(dir_okay=True, writable=True, readable=True),
-            default="hybracter_out",
-            show_default=True,
-        ),
-        click.option(
-            "--configfile",
-            default="config.yaml",
-            type=str,
-            show_default=False,
-            callback=default_to_ouput,
-            help="Custom config file [default: config.yaml]",
-        ),
-        click.option(
-            "-t",
-            "--threads",
-            help="Number of threads to use",
-            default=1,
-            show_default=True,
-        ),
-        click.option(
-            "--min_length",
-            "min_length",
-            help="min read length for long reads",
-            type=int,
-            default=1000,
-            show_default=True,
-        ),
-        click.option(
-            "--min_quality",
-            "min_quality",
-            help="min read quality score for long reads in bp.",
-            type=int,
-            default=9,
-            show_default=True,
-        ),
-        click.option(
-            "--skip_qc",
-            help="Do not run porechop_abi, filtlong and fastp to QC the reads",
-            is_flag=True,
-            default=False,
-        ),
-        click.option(
-            "-d",
-            "--databases",
-            help="Plassembler Databases directory.",
-            type=click.Path(dir_okay=True, readable=True),
-        ),
-        click.option(
-            "--subsample_depth",
-            "subsample_depth",
-            help="subsampled long read depth to subsample with Filtlong. By default is 100x.",
-            type=int,
-            default=100,
-            show_default=True,
-        ),
-        click.option(
-            "--min_depth",
-            "min_depth",
-            help="minimum long read depth to continue the run. By default is 0x.\n Hybracter will error and exit if a sample has less than min_depth*chromosome_size bases of long-reads left AFTER filtlong and porechop-ABI steps are run.",
-            type=int,
-            default=0,
-            show_default=True,
-        ),
-        click.option(
-            "--medakaModel",
-            "medakaModel",
-            help="Medaka Model.",
-            default="r1041_e82_400bps_sup_v5.0.0",
-            show_default=True,
-            type=click.Choice(all_medaka_models),
-        ),
-        click.option(
-            "--flyeModel",
-            "flyeModel",
-            help="Flye Assembly Parameter",
-            show_default=True,
-            default="--nano-hq",
-            type=click.Choice(
-                [
-                    "--nano-hq",
-                    "--nano-corr",
-                    "--nano-raw",
-                    "--pacbio-raw",
-                    "--pacbio-corr",
-                    "--pacbio-hifi",
-                ]
-            ),
-        ),
-        click.option(
-            "--contaminants",
-            help="Contaminants FASTA file to map long readsagainst to filter out. Choose --contaminants lambda to filter out phage lambda long reads.",
-            type=click.Path(),
-            default="none",
-            required=False,
-        ),
-        click.option(
-            "--dnaapler_custom_db",
-            help="Custom amino acid FASTA file of sequences to be used as a database with dnaapler custom.",
-            type=click.Path(),
-            default="none",
-            required=False,
-        ),
-        click.option(
-            "--no_medaka",
-            help="Do not polish the long read assembly with Medaka.",
-            is_flag=True,
-            default=False,
-        ),
-        click.option(
-            "--auto",
-            help="Automatically estimate the chromosome size using KMC.",
-            is_flag=True,
-            default=False,
-        ),
-        click.option(
-            "--depth_filter",
-            help="Depth filter to pass to Plassembler. Filters out all putative plasmid contigs below this fraction of the chromosome read depth (needs to be below in both long and short read sets for hybrid).",
-            type=float,
-            default=0.25,
-        ),
-        click.option(
-            "--mac",
-            help="If you are running Hybracter on Mac - installs v1.8.0 of Medaka as higher versions break.",
-            is_flag=True,
-            default=False,
-        ),
-        click.option(
-            "--medaka_override",
-            help="Use this if you do NOT want to use the --bacteria option with Medaka. Instead your specified --medakaModel will be used.",
-            is_flag=True,
-            default=False,
-        ),
-        click.option(
-            "--extra_params_flye",
-            help="Use this if want to add extra parameters to Flye.",
-            type=str,
-            default=None
-        ),
-
-        click.option(
-            "--use-conda/--no-use-conda",
-            default=True,
-            help="Use conda for Snakemake rules",
-            show_default=True,
-        ),
-        click.option(
-            "--conda-prefix",
-            default=snake_base(os.path.join("workflow", "conda")),
-            help="Custom conda env directory",
-            type=click.Path(),
-            show_default=False,
-        ),
-        click.option(
-            "--snake-default",
-            multiple=True,
-            default=[
-                "--rerun-incomplete",
-                "--printshellcmds",
-                "--nolock",
-                "--show-failed-logs",
-                "--conda-frontend conda",
-            ],
-            help="Customise Snakemake runtime args",
-            show_default=True,
-        ),
-        click.option(
-            "--log",
-            default="hybracter.log",
-            callback=default_to_ouput,
-            type=str,
-            show_default=False,
-            hidden=True,
-        ),
-        click.argument("snake_args", nargs=-1),
-    ]
-    for option in reversed(options):
-        func = option(func)
-    return func
+    pass
 
 
 @click.group(
@@ -418,45 +236,7 @@ def hybrid(
     **kwargs
 ):
     """Run hybracter with hybrid long and paired end short reads"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "input": _input,
-            "datadir": datadir,
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth":min_depth,
-            "min_quality": min_quality,
-            "no_pypolca": no_pypolca,
-            "skip_qc": skip_qc,
-            "medakaModel": medakaModel,
-            "flyeModel": flyeModel,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "depth_filter": depth_filter,
-            "single": False,
-            "logic": logic,
-            "configfile": configfile
-        }
-    }
-
-    # run!
-    run_snakemake(
-        # Full path to Snakefile
-        snakefile_path=snake_base(os.path.join("workflow", "hybrid.smk")),
-        configfile=configfile,
-        merge_config=merge_config,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -548,48 +328,7 @@ def hybrid_single(
     **kwargs
 ):
     """Run hybracter hybrid on 1 isolate"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "longreads": longreads,
-            "short_one": short_one,
-            "short_two": short_two,
-            "sample": sample,
-            "chromosome": chromosome,
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth":min_depth,
-            "min_quality": min_quality,
-            "no_pypolca": no_pypolca,
-            "skip_qc": skip_qc,
-            "medakaModel": medakaModel,
-            "flyeModel": flyeModel,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "depth_filter": depth_filter,
-            "single": True,
-            "logic": logic,
-            "configfile": configfile
-        }
-    }
-
-    # run!
-    run_snakemake(
-        # Full path to Snakefile
-        snakefile_path=snake_base(os.path.join("workflow", "hybrid.smk")),
-        configfile=configfile,
-        merge_config=merge_config,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -645,44 +384,7 @@ def long(
     **kwargs
 ):
     """Run hybracter with only long reads"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "input": _input,
-            "datadir": datadir,
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "min_quality": min_quality,
-            "skip_qc": skip_qc,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth": min_depth,
-            "medakaModel": medakaModel,
-            "flyeModel": flyeModel,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "depth_filter": depth_filter,
-            "single": False,
-            "logic": logic,
-            "configfile": configfile
-        }
-    }
-
-    # run!
-    run_snakemake(
-        # Full path to Snakefile
-        snakefile_path=snake_base(os.path.join("workflow", "long.smk")),
-        merge_config=merge_config,
-        configfile=configfile,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -751,45 +453,7 @@ def long_single(
     **kwargs
 ):
     """Run hybracter long on 1 isolate"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "longreads": longreads,
-            "sample": sample,
-            "chromosome": chromosome,
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "min_quality": min_quality,
-            "skip_qc": skip_qc,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth": min_depth,
-            "medakaModel": medakaModel,
-            "flyeModel": flyeModel,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "depth_filter": depth_filter,
-            "single": True,
-            "logic": logic,
-            "configfile": configfile
-        }
-    }
-
-    # run!
-    run_snakemake(
-        # Full path to Snakefile
-        snakefile_path=snake_base(os.path.join("workflow", "long.smk")),
-        configfile=configfile,
-        merge_config=merge_config,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -870,13 +534,7 @@ install
 def install(databases, output, log, medaka, mac, **kwargs):
     # define both together
     """Downloads and installs the plassembler database"""
-    merge_config = {"args": {"databases": databases, "output": output, "log": log, "medaka": medaka, "mac": mac}}
-    run_snakemake(
-        snakefile_path=snake_base(os.path.join("workflow", "install.smk")),
-        merge_config=merge_config,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -936,39 +594,7 @@ def test_hybrid(
     **kwargs
 ):
     """Test hybracter hybrid"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "min_quality": min_quality,
-            "skip_qc": skip_qc,
-            "medakaModel": medakaModel,
-            "flyeModel": flyeModel,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth": min_depth,
-            "no_pypolca": no_pypolca,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "logic": logic,
-            "depth_filter": depth_filter,
-            "configfile": configfile
-        }
-    }
-    run_snakemake(
-        snakefile_path=snake_base(os.path.join("workflow", "test_hybrid.smk")),
-        merge_config=merge_config,
-        configfile=configfile,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 """
@@ -1021,51 +647,20 @@ def test_long(
     **kwargs
 ):
     """Test hybracter long"""
-    # Config to add or update in configfile
-    merge_config = {
-        "args": {
-            "output": output,
-            "log": log,
-            "min_length": min_length,
-            "min_quality": min_quality,
-            "skip_qc": skip_qc,
-            "medakaModel": medakaModel,
-            "databases": databases,
-            "subsample_depth": subsample_depth,
-            "min_depth": min_depth,
-            "flyeModel": flyeModel,
-            "contaminants": contaminants,
-            "dnaapler_custom_db": dnaapler_custom_db,
-            "no_medaka": no_medaka,
-            "auto": auto,
-            "mac": mac,
-            "medaka_override": medaka_override,
-            "extra_params_flye": extra_params_flye,
-            "logic": logic,
-            "depth_filter": depth_filter,
-            "configfile": configfile
-        }
-    }
-    run_snakemake(
-        snakefile_path=snake_base(os.path.join("workflow", "test_long.smk")),
-        configfile=configfile,
-        merge_config=merge_config,
-        log=log,
-        **kwargs
-    )
+    pass
 
 
 @click.command()
 @common_options
 def config(configfile, **kwargs):
     """Copy the system default config file"""
-    copy_config(configfile)
+    pass
 
 
 @click.command()
 def citation(**kwargs):
     """Print the citation(s) for hybracter"""
-    print_citation()
+    pass
 
 
 @click.command()

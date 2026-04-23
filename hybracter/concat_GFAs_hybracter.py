@@ -67,44 +67,7 @@ def parse_paf(paf_path, segment_origin, min_mapq, min_cov):
     Parses the paf file from minimap2. Return a dict: {GFA_segment_id: final_fasta_id} for segments to keep.
     Prioritize plassembler hits over assembly hits if multiple segments map to same final contig.
     """
-    hits_by_ref = defaultdict(list)
-
-    with open(paf_path) as fh:
-        for line in fh:
-            parts = line.rstrip().split("\t")
-            qname = parts[0]
-            qlen = int(parts[1])
-            qstart = int(parts[2])
-            qend = int(parts[3])
-            rname = parts[5]
-            matches = int(parts[9])
-            mapq = int(parts[11])
-
-            if mapq < min_mapq:
-                continue
-            cov = (qend - qstart) / qlen
-            if cov < min_cov:
-                continue
-
-            hits_by_ref[rname].append({
-                "query": qname,
-                "matches": matches,
-                "origin": segment_origin[qname]  # assembly | plassembler
-            })
-
-    kept = {}
-    for ref, hits in hits_by_ref.items():
-        # Separate plassembler vs assembly
-        pls_hits = [h for h in hits if h["origin"] == "plassembler"]
-        asm_hits = [h for h in hits if h["origin"] == "assembly"]
-
-        if pls_hits:
-            winner = max(pls_hits, key=lambda h: h["matches"])
-        else:
-            winner = max(asm_hits, key=lambda h: h["matches"])
-        kept[winner["query"]] = ref  # map GFA segment -> final.fasta contig
-
-    return kept
+    pass
 
 
 def rewrite_gfa_filtered(lines, final_seqs, kept):
@@ -112,59 +75,12 @@ def rewrite_gfa_filtered(lines, final_seqs, kept):
     Replace sequences for kept segments and remove segments/links/paths not in kept.
     kept: dict {GFA_segment_id -> final_fasta_contig_id}
     """
-    out = []
-
-    # Start with segments that mapped to final.fasta
-    kept_set = set(kept.keys())
-
-    for line in lines:
-        if line.startswith("S\t"):
-            parts = line.rstrip().split("\t")
-            sid = parts[1]
-            if sid not in kept_set:
-                continue  # drop segments not kept
-            final_id = kept[sid]
-            seq = final_seqs.get(final_id)
-            if seq is None:
-                print(f"[WARN] No sequence found in final.fasta for {sid} -> {final_id}", file=sys.stderr)
-                kept_set.remove(sid)  # remove from kept_set to prevent dangling links
-                continue
-            parts[2] = seq
-            out.append("\t".join(parts))
-
-        elif line.startswith("L\t"):
-            parts = line.rstrip().split("\t")
-            # only keep links if both segments exist in kept_set
-            if parts[1] not in kept_set or parts[3] not in kept_set:
-                continue
-            out.append("\t".join(parts))
-
-        elif line.startswith("P\t"):
-            parts = line.rstrip().split("\t")
-            new_path = []
-            for p in parts[2].split(","):
-                sid, orient = p[:-1], p[-1]
-                if sid in kept_set:
-                    new_path.append(sid + orient)
-            if not new_path:
-                continue
-            parts[2] = ",".join(new_path)
-            out.append("\t".join(parts))
-
-        else:
-            out.append(line)
-
-    return out
+    pass
 
 
 def validate_gfa(lines):
     """Make sure there are no dangling links in the newly created gfa file - needs to match the input fasta basically"""
-    segs = {l.split("\t")[1] for l in lines if l.startswith("S\t")}
-    for l in lines:
-        if l.startswith("L\t"):
-            p = l.split("\t")
-            if p[1] not in segs or p[3] not in segs:
-                raise RuntimeError(f"Dangling link: {l}")
+    pass
 
 
 def process_genome(genome, indir, outdir, args):

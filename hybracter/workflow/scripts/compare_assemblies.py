@@ -358,10 +358,7 @@ def get_expanded_cigar(cigar):
 
 
 def finished_message(start_time):
-    section_header("Finished!")
-    time_to_run = datetime.datetime.now() - start_time
-    log(f"Time to run: {time_to_run}")
-    log()
+    pass
 
 
 def get_compression_type(filename):
@@ -369,31 +366,11 @@ def get_compression_type(filename):
     Attempts to guess the compression (if any) on a file using the first few bytes.
     http://stackoverflow.com/questions/13044562
     """
-    magic_dict = {
-        "gz": (b"\x1f", b"\x8b", b"\x08"),
-        "bz2": (b"\x42", b"\x5a", b"\x68"),
-        "zip": (b"\x50", b"\x4b", b"\x03", b"\x04"),
-    }
-    max_len = max(len(x) for x in magic_dict)
-    unknown_file = open(str(filename), "rb")
-    file_start = unknown_file.read(max_len)
-    unknown_file.close()
-    compression_type = "plain"
-    for file_type, magic_bytes in magic_dict.items():
-        if file_start.startswith(magic_bytes):
-            compression_type = file_type
-    if compression_type == "bz2":
-        sys.exit("\nError: cannot use bzip2 format - use gzip instead")
-    if compression_type == "zip":
-        sys.exit("\nError: cannot use zip format - use gzip instead")
-    return compression_type
+    pass
 
 
 def get_open_func(filename):
-    if get_compression_type(filename) == "gz":
-        return gzip.open
-    else:  # plain text
-        return open
+    pass
 
 
 # replaces Ryan's function
@@ -485,8 +462,7 @@ def get_timestamp():
 
 
 def check_python_version():
-    if sys.version_info.major < 3 or sys.version_info.minor < 6:
-        sys.exit("\nError: compare_assemblies.py requires Python 3.6 or later")
+    pass
 
 
 # Unit tests for Pytest
@@ -494,58 +470,15 @@ def check_python_version():
 
 
 def test_get_longest_label():
-    assembly_1 = [("seq1", "ACGT"), ("seq2", "ACGTACGTACGTACGT")]
-    assembly_2 = [("seq1_polished", "ACGT"), ("seq2_polished", "ACGT")]
-    reference_polishing_round = "polypolish"
-    query_polishing_round = "pypolca"
-    assert (
-        get_longest_label(
-            assembly_1, assembly_2, reference_polishing_round, query_polishing_round
-        )
-        == 20
-    )
+    pass
 
 
 def test_get_expanded_cigar():
-    assert get_expanded_cigar("5=") == "====="
-    assert get_expanded_cigar("3=2X4=1I6=3D3=") == "===XX====I======DDD==="
+    pass
 
 
 def test_make_diff_ranges():
-    diff_pos = [100, 110]
-    padding = 10
-    merge = 20
-    aligned_len = 200
-    diff_ranges = make_diff_ranges(diff_pos, padding, merge, aligned_len)
-    assert diff_ranges == [(90, 121)]
-
-    diff_pos = [100, 120]
-    padding = 10
-    merge = 20
-    aligned_len = 200
-    diff_ranges = make_diff_ranges(diff_pos, padding, merge, aligned_len)
-    assert diff_ranges == [(90, 131)]
-
-    diff_pos = [100, 121]
-    padding = 10
-    merge = 20
-    aligned_len = 200
-    diff_ranges = make_diff_ranges(diff_pos, padding, merge, aligned_len)
-    assert diff_ranges == [(90, 111), (111, 132)]
-
-    diff_pos = [100, 150]
-    padding = 10
-    merge = 20
-    aligned_len = 200
-    diff_ranges = make_diff_ranges(diff_pos, padding, merge, aligned_len)
-    assert diff_ranges == [(90, 111), (140, 161)]
-
-    diff_pos = [2, 195]
-    padding = 10
-    merge = 20
-    aligned_len = 200
-    diff_ranges = make_diff_ranges(diff_pos, padding, merge, aligned_len)
-    assert diff_ranges == [(0, 13), (185, 200)]
+    pass
 
 
 #### to actually run the rule

@@ -16,7 +16,7 @@ class OrderedCommands(click.Group):
     """This class will preserve the order of subcommands, which is useful when printing --help"""
 
     def list_commands(self, ctx: click.Context):
-        return list(self.commands)
+        pass
 
 
 def snake_base(rel_path):
